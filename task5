@@ -1,0 +1,55 @@
+app.get('/api/products', (req, res) => {
+  const { category, page = 1, limit = 10 } = req.query;
+
+  let filteredProducts = products;
+
+  if (category) {
+    filteredProducts = filteredProducts.filter(
+      p => p.category.toLowerCase() === category.toLowerCase()
+    );
+  }
+
+  // Pagination implementation below
+});
+const pageNum = parseInt(page);
+const limitNum = parseInt(limit);
+const startIndex = (pageNum - 1) * limitNum;
+const endIndex = startIndex + limitNum;
+
+const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+
+res.json({
+  page: pageNum,
+  limit: limitNum,
+  totalProducts: filteredProducts.length,
+  results: paginatedProducts
+});
+app.get('/api/products/search', (req, res) => {
+  const { q = '', page = 1, limit = 10 } = req.query;
+  const query = q.toLowerCase();
+
+  const matchedProducts = products.filter(p =>
+    p.name.toLowerCase().includes(query)
+  );
+
+  const startIndex = (page - 1) * limit;
+  const endIndex = startIndex + parseInt(limit);
+
+  const paginatedResults = matchedProducts.slice(startIndex, endIndex);
+
+  res.json({
+    query: q,
+    page: parseInt(page),
+    limit: parseInt(limit),
+    totalMatches: matchedProducts.length,
+    results: paginatedResults
+  });
+});
+app.get('/api/products/stats/count-by-category', (req, res) => {
+  const stats = products.reduce((acc, product) => {
+    acc[product.category] = (acc[product.category] || 0) + 1;
+    return acc;
+  }, {});
+
+  res.json(stats);
+});
